@@ -1,0 +1,225 @@
+▲ Next.js 16.5.3 (Turbopack)
+- Local:         http://localhost:3000
+- Network:       http://192.168.29.238:3000
+- Environments: .env
+✓ Ready in 561ms
+✓ Running next.config.ts took 73ms
+⚠ The "middleware" file convention is deprecated. Please use "proxy" instead.
+
+  To migrate automatically, run:
+  npx @next/codemod@canary middleware-to-proxy .
+
+  Learn more: https://nextjs.org/docs/messages/middleware-to-proxy
+
+✓ Generated AGENTS.md for AI agents. Set `agentRules: false` in next.config to disable.
+✓ Generated upgrade instructions in AGENTS.md. Set `experimental.agentUpgrade: false` in next.config to disable.
+  Turbopack has seen frequent file updates and is waiting for the filesystem to settle (0.5s elapsed so far; last modified: "\\\\?\\E:\\intrenship2712\\node_modules\\next\\dist\\esm\\client\\lib").
+  Turbopack has seen frequent file updates and is waiting for the filesystem to settle (0.5s elapsed so far; last modified: "\\\\?\\E:\\intrenship2712\\node_modules\\react-remove-scroll-bar\\constants").
+○ Compiling / ...
+ GET / 200 in 18.6s (next.js: 18.0s, proxy.ts: 155ms, application-code: 386ms)
+⨯ Error: Failed to load external module @prisma/client-2c3a283f134fdcb6: Error: Cannot find module '.prisma/client/default'
+Require stack:
+- E:\intrenship2712\node_modules\@prisma\client\default.js
+- E:\intrenship2712\.next\dev\server\chunks\[root-of-the-server]__1qnbt38t_9-nq._.js
+- E:\intrenship2712\.next\dev\server\chunks\[turbopack]_runtime.js
+- E:\intrenship2712\.next\dev\server\app\api\auth\me\route.js
+- E:\intrenship2712\node_modules\next\dist\server\require.js
+- E:\intrenship2712\node_modules\next\dist\server\load-components.js
+- E:\intrenship2712\node_modules\next\dist\server\dev\hot-reloader-turbopack.js
+- E:\intrenship2712\node_modules\next\dist\server\lib\router-utils\setup-dev-bundler.js
+- E:\intrenship2712\node_modules\next\dist\server\lib\router-server.js
+- E:\intrenship2712\node_modules\next\dist\server\lib\start-server.js
+    at module evaluation (src\lib\db.ts:1:1)
+    at module evaluation (src\app\api\auth\me\route.ts:4:1)
+> 1 | import { PrismaClient } from '@prisma/client'
+    | ^
+  2 |
+  3 | const globalForPrisma = globalThis as unknown as {
+  4 |   prisma: PrismaClient | undefined
+ GET /api/auth/me 500 in 2.6s (next.js: 2.3s, proxy.ts: 17ms, application-code: 269ms)
+⨯ Error: Failed to load external module @prisma/client-2c3a283f134fdcb6: Error: Cannot find module '.prisma/client/default'
+Require stack:
+- E:\intrenship2712\node_modules\@prisma\client\default.js
+- E:\intrenship2712\.next\dev\server\chunks\[root-of-the-server]__1qnbt38t_9-nq._.js
+- E:\intrenship2712\.next\dev\server\chunks\[turbopack]_runtime.js
+- E:\intrenship2712\.next\dev\server\app\api\auth\me\route.js
+- E:\intrenship2712\node_modules\next\dist\server\require.js
+- E:\intrenship2712\node_modules\next\dist\server\load-components.js
+- E:\intrenship2712\node_modules\next\dist\server\dev\hot-reloader-turbopack.js
+- E:\intrenship2712\node_modules\next\dist\server\lib\router-utils\setup-dev-bundler.js
+- E:\intrenship2712\node_modules\next\dist\server\lib\router-server.js
+- E:\intrenship2712\node_modules\next\dist\server\lib\start-server.js
+    at module evaluation (src\lib\db.ts:1:1)
+    at module evaluation (src\app\api\auth\me\route.ts:4:1)
+> 1 | import { PrismaClient } from '@prisma/client'
+    | ^
+  2 |
+  3 | const globalForPrisma = globalThis as unknown as {
+  4 |   prisma: PrismaClient | undefined
+ GET /api/auth/me 500 in 2.6s (next.js: 2.6s, proxy.ts: 16ms, application-code: 6ms)
+⨯ Error: Failed to load external module @prisma/client-2c3a283f134fdcb6: Error: Cannot find module '.prisma/client/default'
+Require stack:
+- E:\intrenship2712\node_modules\@prisma\client\default.js
+- E:\intrenship2712\.next\dev\server\chunks\[root-of-the-server]__1qnbt38t_9-nq._.js
+- E:\intrenship2712\.next\dev\server\chunks\[turbopack]_runtime.js
+- E:\intrenship2712\.next\dev\server\app\api\auth\me\route.js
+- E:\intrenship2712\node_modules\next\dist\server\require.js
+- E:\intrenship2712\node_modules\next\dist\server\load-components.js
+- E:\intrenship2712\node_modules\next\dist\server\dev\hot-reloader-turbopack.js
+- E:\intrenship2712\node_modules\next\dist\server\lib\router-utils\setup-dev-bundler.js
+- E:\intrenship2712\node_modules\next\dist\server\lib\router-server.js
+- E:\intrenship2712\node_modules\next\dist\server\lib\start-server.js
+    at module evaluation (src\lib\db.ts:1:1)
+    at module evaluation (src\app\api\auth\me\route.ts:4:1)
+> 1 | import { PrismaClient } from '@prisma/client'
+    | ^
+  2 |
+  3 | const globalForPrisma = globalThis as unknown as {
+  4 |   prisma: PrismaClient | undefined
+ GET /api/auth/me 500 in 62ms (next.js: 36ms, proxy.ts: 18ms, application-code: 7ms)
+⨯ Error: Failed to load external module @prisma/client-2c3a283f134fdcb6: Error: Cannot find module '.prisma/client/default'
+Require stack:
+- E:\intrenship2712\node_modules\@prisma\client\default.js
+- E:\intrenship2712\.next\dev\server\chunks\[root-of-the-server]__1qnbt38t_9-nq._.js
+- E:\intrenship2712\.next\dev\server\chunks\[turbopack]_runtime.js
+- E:\intrenship2712\.next\dev\server\app\api\auth\me\route.js
+- E:\intrenship2712\node_modules\next\dist\server\require.js
+- E:\intrenship2712\node_modules\next\dist\server\load-components.js
+- E:\intrenship2712\node_modules\next\dist\server\dev\hot-reloader-turbopack.js
+- E:\intrenship2712\node_modules\next\dist\server\lib\router-utils\setup-dev-bundler.js
+- E:\intrenship2712\node_modules\next\dist\server\lib\router-server.js
+- E:\intrenship2712\node_modules\next\dist\server\lib\start-server.js
+    at module evaluation (src\lib\db.ts:1:1)
+    at module evaluation (src\app\api\auth\me\route.ts:4:1)
+> 1 | import { PrismaClient } from '@prisma/client'
+    | ^
+  2 |
+  3 | const globalForPrisma = globalThis as unknown as {
+  4 |   prisma: PrismaClient | undefined
+ GET /api/auth/me 500 in 73ms (next.js: 48ms, proxy.ts: 19ms, application-code: 6ms)
+⨯ Error: Failed to load external module @prisma/client-2c3a283f134fdcb6: Error: Cannot find module '.prisma/client/default'
+Require stack:
+- E:\intrenship2712\node_modules\@prisma\client\default.js
+- E:\intrenship2712\.next\dev\server\chunks\[root-of-the-server]__1qnbt38t_9-nq._.js
+- E:\intrenship2712\.next\dev\server\chunks\[turbopack]_runtime.js
+- E:\intrenship2712\.next\dev\server\app\api\auth\me\route.js
+- E:\intrenship2712\node_modules\next\dist\server\require.js
+- E:\intrenship2712\node_modules\next\dist\server\load-components.js
+- E:\intrenship2712\node_modules\next\dist\server\dev\hot-reloader-turbopack.js
+- E:\intrenship2712\node_modules\next\dist\server\lib\router-utils\setup-dev-bundler.js
+- E:\intrenship2712\node_modules\next\dist\server\lib\router-server.js
+- E:\intrenship2712\node_modules\next\dist\server\lib\start-server.js
+    at module evaluation (src\lib\db.ts:1:1)
+    at module evaluation (src\app\api\auth\me\route.ts:4:1)
+> 1 | import { PrismaClient } from '@prisma/client'
+    | ^
+  2 |
+  3 | const globalForPrisma = globalThis as unknown as {
+  4 |   prisma: PrismaClient | undefined
+ GET /api/auth/me 500 in 83ms (next.js: 57ms, proxy.ts: 20ms, application-code: 7ms)
+⨯ Error: Failed to load external module @prisma/client-2c3a283f134fdcb6: Error: Cannot find module '.prisma/client/default'
+Require stack:
+- E:\intrenship2712\node_modules\@prisma\client\default.js
+- E:\intrenship2712\.next\dev\server\chunks\[root-of-the-server]__1qnbt38t_9-nq._.js
+- E:\intrenship2712\.next\dev\server\chunks\[turbopack]_runtime.js
+- E:\intrenship2712\.next\dev\server\app\api\auth\me\route.js
+- E:\intrenship2712\node_modules\next\dist\server\require.js
+- E:\intrenship2712\node_modules\next\dist\server\load-components.js
+- E:\intrenship2712\node_modules\next\dist\server\dev\hot-reloader-turbopack.js
+- E:\intrenship2712\node_modules\next\dist\server\lib\router-utils\setup-dev-bundler.js
+- E:\intrenship2712\node_modules\next\dist\server\lib\router-server.js
+- E:\intrenship2712\node_modules\next\dist\server\lib\start-server.js
+    at module evaluation (src\lib\db.ts:1:1)
+    at module evaluation (src\app\api\auth\me\route.ts:4:1)
+> 1 | import { PrismaClient } from '@prisma/client'
+    | ^
+  2 |
+  3 | const globalForPrisma = globalThis as unknown as {
+  4 |   prisma: PrismaClient | undefined
+ GET /api/auth/me 500 in 74ms (next.js: 42ms, proxy.ts: 18ms, application-code: 15ms)
+⨯ Error: Failed to load external module @prisma/client-2c3a283f134fdcb6: Error: Cannot find module '.prisma/client/default'
+Require stack:
+- E:\intrenship2712\node_modules\@prisma\client\default.js
+- E:\intrenship2712\.next\dev\server\chunks\[root-of-the-server]__1qnbt38t_9-nq._.js
+- E:\intrenship2712\.next\dev\server\chunks\[turbopack]_runtime.js
+- E:\intrenship2712\.next\dev\server\app\api\auth\me\route.js
+- E:\intrenship2712\node_modules\next\dist\server\require.js
+- E:\intrenship2712\node_modules\next\dist\server\load-components.js
+- E:\intrenship2712\node_modules\next\dist\server\dev\hot-reloader-turbopack.js
+- E:\intrenship2712\node_modules\next\dist\server\lib\router-utils\setup-dev-bundler.js
+- E:\intrenship2712\node_modules\next\dist\server\lib\router-server.js
+- E:\intrenship2712\node_modules\next\dist\server\lib\start-server.js
+    at module evaluation (src\lib\db.ts:1:1)
+    at module evaluation (src\app\api\auth\me\route.ts:4:1)
+> 1 | import { PrismaClient } from '@prisma/client'
+    | ^
+  2 |
+  3 | const globalForPrisma = globalThis as unknown as {
+  4 |   prisma: PrismaClient | undefined
+ GET /api/colleges 500 in 1756ms (next.js: 1732ms, proxy.ts: 16ms, application-code: 8ms)
+ GET /api/auth/google-status 200 in 1840ms (next.js: 1738ms, proxy.ts: 28ms, application-code: 74ms)
+[next-auth] warn: NEXTAUTH_URL
+ GET /api/auth/session 200 in 4.8s (next.js: 4.8s, proxy.ts: 7ms, application-code: 25ms)
+ GET /api/auth/google-status 200 in 16ms (next.js: 4ms, proxy.ts: 6ms, application-code: 6ms)
+⨯ Error: Failed to load external module @prisma/client-2c3a283f134fdcb6: Error: Cannot find module '.prisma/client/default'
+Require stack:
+- E:\intrenship2712\node_modules\@prisma\client\default.js
+- E:\intrenship2712\.next\dev\server\chunks\[root-of-the-server]__1qnbt38t_9-nq._.js
+- E:\intrenship2712\.next\dev\server\chunks\[turbopack]_runtime.js
+- E:\intrenship2712\.next\dev\server\app\api\auth\me\route.js
+- E:\intrenship2712\node_modules\next\dist\server\require.js
+- E:\intrenship2712\node_modules\next\dist\server\load-components.js
+- E:\intrenship2712\node_modules\next\dist\server\dev\hot-reloader-turbopack.js
+- E:\intrenship2712\node_modules\next\dist\server\lib\router-utils\setup-dev-bundler.js
+- E:\intrenship2712\node_modules\next\dist\server\lib\router-server.js
+- E:\intrenship2712\node_modules\next\dist\server\lib\start-server.js
+    at module evaluation (src\lib\db.ts:1:1)
+    at module evaluation (src\app\api\auth\me\route.ts:4:1)
+> 1 | import { PrismaClient } from '@prisma/client'
+    | ^
+  2 |
+  3 | const globalForPrisma = globalThis as unknown as {
+  4 |   prisma: PrismaClient | undefined
+ GET /api/durations 500 in 984ms (next.js: 967ms, proxy.ts: 12ms, application-code: 5ms)
+⨯ Error: Failed to load external module @prisma/client-2c3a283f134fdcb6: Error: Cannot find module '.prisma/client/default'
+Require stack:
+- E:\intrenship2712\node_modules\@prisma\client\default.js
+- E:\intrenship2712\.next\dev\server\chunks\[root-of-the-server]__1qnbt38t_9-nq._.js
+- E:\intrenship2712\.next\dev\server\chunks\[turbopack]_runtime.js
+- E:\intrenship2712\.next\dev\server\app\api\auth\me\route.js
+- E:\intrenship2712\node_modules\next\dist\server\require.js
+- E:\intrenship2712\node_modules\next\dist\server\load-components.js
+- E:\intrenship2712\node_modules\next\dist\server\dev\hot-reloader-turbopack.js
+- E:\intrenship2712\node_modules\next\dist\server\lib\router-utils\setup-dev-bundler.js
+- E:\intrenship2712\node_modules\next\dist\server\lib\router-server.js
+- E:\intrenship2712\node_modules\next\dist\server\lib\start-server.js
+    at module evaluation (src\lib\db.ts:1:1)
+    at module evaluation (src\app\api\auth\me\route.ts:4:1)
+> 1 | import { PrismaClient } from '@prisma/client'
+    | ^
+  2 |
+  3 | const globalForPrisma = globalThis as unknown as {
+  4 |   prisma: PrismaClient | undefined
+ GET /api/auth/me 500 in 33ms (next.js: 22ms, proxy.ts: 6ms, application-code: 5ms)
+ GET /api/auth/google-status 200 in 27ms (next.js: 18ms, proxy.ts: 6ms, application-code: 4ms)
+⨯ Error: Failed to load external module @prisma/client-2c3a283f134fdcb6: Error: Cannot find module '.prisma/client/default'
+Require stack:
+- E:\intrenship2712\node_modules\@prisma\client\default.js
+- E:\intrenship2712\.next\dev\server\chunks\[root-of-the-server]__1qnbt38t_9-nq._.js
+- E:\intrenship2712\.next\dev\server\chunks\[turbopack]_runtime.js
+- E:\intrenship2712\.next\dev\server\app\api\auth\me\route.js
+- E:\intrenship2712\node_modules\next\dist\server\require.js
+- E:\intrenship2712\node_modules\next\dist\server\load-components.js
+- E:\intrenship2712\node_modules\next\dist\server\dev\hot-reloader-turbopack.js
+- E:\intrenship2712\node_modules\next\dist\server\lib\router-utils\setup-dev-bundler.js
+- E:\intrenship2712\node_modules\next\dist\server\lib\router-server.js
+- E:\intrenship2712\node_modules\next\dist\server\lib\start-server.js
+    at module evaluation (src\lib\db.ts:1:1)
+    at module evaluation (src\app\api\auth\me\route.ts:4:1)
+> 1 | import { PrismaClient } from '@prisma/client'
+    | ^
+  2 |
+  3 | const globalForPrisma = globalThis as unknown as {
+  4 |   prisma: PrismaClient | undefined
+ POST /api/auth/login 500 in 266ms (next.js: 248ms, proxy.ts: 7ms, application-code: 11ms)
+[?25h
