@@ -1,0 +1,849 @@
+// ── AgileProjection · NT-AI Network — DEFAULT schema (SQLite) ──
+// This is the default schema, used for local dev + the sandbox preview.
+// DATABASE_URL should point at a local SQLite file, e.g. file:../db/custom.db
+//
+// For Supabase / Postgres deployment (Vercel + Supabase): use prisma/schema.postgres.prisma
+//   - Local: bun run db:generate:pg && bun run db:push:pg  (with DATABASE_URL = your Supabase URL)
+//   - Vercel: vercel.json runs `prisma generate --schema=prisma/schema.postgres.prisma && next build`
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// Student registration record (covers BE / B.Tech / ME / M.Tech / MCA / B.Sc Engg students)
+model Student {
+  id          String   @id @default(cuid())
+  firstName   String
+  lastName    String
+  email       String
+  mobile      String
+  degree      String
+  branch      String
+  subject     String   @default("")  // field of interest: ai-ml, cs, mba, bba, etc.
+  semester    String
+  plan        String
+  college     String
+  state       String
+  source      String?
+  notes       String?
+  category    String   // AI/ML domain key (gen-ai, cv, ml, nlp, etc.)
+  categoryLabel String // human-readable category label
+  project     String   // selected project name
+  projectId   Int?     // selected project id
+  consentWa   Boolean  @default(true)
+  consentEm   Boolean  @default(true)
+  emailSent   Boolean  @default(false)
+  waSent      Boolean  @default(false)
+  // ── Internship lifecycle (admin-controlled) ──
+  paymentStatus    String   @default("pending")     // pending | confirmed
+  internshipStatus String   @default("not_started")
+  approved        Boolean  @default(false)  // true = admin approved first registration  // not_started | in_progress | completed
+  currentStage     Int      @default(0)              // 0 = not started, 1-6 = stage in progress, 7 = all done
+  startedAt        DateTime?
+  completedAt      DateTime?
+  // ── Guardian / HOD / Mentor contact (for daily progress reports) ──
+  guardianName     String?
+  guardianEmail    String?
+  guardianRelation String?   // Father | Mother | HOD | Mentor | Caretaker | Other
+  certificationCompany String?  // Company name for certificate (NMSC = selected company, others = Agile Projection)
+  // ── One-time signup selections (mirrored from the Account profile) ──
+  collegeId               String?  // College.id snapshot from signup
+  internshipDurationId    String?  // DurationMaster.id chosen at signup
+  internshipDurationDays  Int?     // 30 | 45 | 60 | 90 | 180 (snapshot)
+  internshipDurationWeeks Int?     // 4 | 6 | 8 | 12 | 24 (snapshot)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  certificates Certificate[]
+
+  @@index([email])
+  @@index([category])
+  @@index([email, mobile])
+  @@index([collegeId])
+}
+
+// ── Daily Activity Log (tracks each student's daily learning progress) ──
+// One row per student per day. Records: lessons read, exams attempted/passed,
+// total score, time spent. Used for:
+//   • "Today's progress" banner on the student dashboard
+//   • Daily history report (what the student did each day)
+//   • Email report to guardian/HOD
+model DailyActivity {
+  id              String   @id @default(cuid())
+  studentEmail    String
+  date            String   // YYYY-MM-DD (one row per student per day)
+  lessonsRead     String   @default("[]")  // JSON: ["1-1", "1-2"]
+  examsAttempted  Int      @default(0)
+  examsPassed     Int      @default(0)
+  bestScore       Int      @default(0)    // best exam score today (0-100)
+  timeSpentMin    Int      @default(0)    // total minutes spent today
+  notes           String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@unique([studentEmail, date])
+  @@index([studentEmail])
+  @@index([date])
+}
+
+// Newsletter subscribers
+model Subscriber {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  createdAt DateTime @default(now())
+}
+
+// ── Visitor analytics (page views + unique visitors) ──
+model Visitor {
+  id        String   @id @default(cuid())
+  uniqueId  String   @unique              // cookie-based stable ID
+  firstSeen DateTime @default(now())
+  lastSeen  DateTime @default(now())
+  views     Int      @default(1)          // page-view count from this visitor
+
+  @@index([lastSeen])
+}
+
+// AI assistant chat messages (for analytics / follow-up)
+model ChatMessage {
+  id        String   @id @default(cuid())
+  sessionId String
+  role      String   // 'user' | 'assistant'
+  content   String
+  degree    String?  // student degree context (BE / MCA / M.Tech ...)
+  createdAt DateTime @default(now())
+
+  @@index([sessionId])
+}
+
+// Cached LLM-generated training modules — stored PER REGISTRATION per stage
+// (project_weekly_tasks / project_training_modules in the corrected schema).
+// registration_id is the OWNERSHIP reference: two students on the same
+// project — or one student with two projects — each get their own module
+// content. The LLM only generates ONCE per (registration, week).
+model TrainingModule {
+  id             String   @id @default(cuid())
+  studentEmail   String
+  registrationId String?                     // ← ownership: Registration.id
+  projectId      Int?                        // ← project at generation time
+  subject        String?                     // ← subject key at generation time
+  weekNumber     Int?                        // ← explicit week (1-6)
+  moduleTitle    String?                     // ← weekly task title (project-specific)
+  stage          Int
+  project        String
+  categoryLabel  String
+  content        String
+  aiGenerated    Boolean  @default(true)
+  aiAvailable    Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([registrationId, stage])
+  @@index([studentEmail])
+  @@index([registrationId])
+}
+
+// Lesson progress tracking — scoped PER REGISTRATION so completing Week 1
+// of Project 1 never completes Week 1 of Project 2.
+model LessonProgress {
+  id             String   @id @default(cuid())
+  studentEmail   String
+  registrationId String?                  // ← ownership: Registration.id
+  stage          Int
+  lessonId       String
+  completedAt    DateTime @default(now())
+
+  @@unique([registrationId, lessonId])
+  @@index([studentEmail, stage])
+  @@index([registrationId, stage])
+}
+
+// Assignment submissions — student submits their work for each module's
+// deliverable. Admin/mentor reviews → approve/reject + feedback.
+// Certificate eligibility requires ALL submissions to be approved.
+// project_task_submissions — scoped PER REGISTRATION (registration_id is the
+// ownership reference) so each project registration has independent deliverables.
+model Submission {
+  id             String   @id @default(cuid())
+  studentEmail   String
+  registrationId String?                  // ← ownership: Registration.id
+  studentName    String?
+  stage          Int
+  project        String?
+  content        String
+  githubUrl      String?                  // ← github_url from the corrected spec
+  status         String   @default("submitted")
+  mentorFeedback String?
+  reviewedBy     String?
+  submittedAt    DateTime @default(now())
+  reviewedAt     DateTime?
+
+  @@unique([registrationId, stage])
+  @@index([studentEmail])
+  @@index([registrationId])
+  @@index([status])
+}
+
+// Assessment attempts — quiz scores per module, scoped PER REGISTRATION.
+model AssessmentAttempt {
+  id             String   @id @default(cuid())
+  studentEmail   String
+  registrationId String?                  // ← ownership: Registration.id
+  stage          Int
+  score          Int
+  passed         Boolean
+  answers        String
+  attemptedAt    DateTime @default(now())
+
+  @@index([registrationId, stage])
+  @@index([studentEmail, stage])
+  @@index([studentEmail])
+}
+
+// Demo Project Requests — student asks for a custom demo project based on
+// their subject + current requirements. Mentor reviews → approves/rejects
+// + provides a project description. The approved project is emailed to the student.
+model DemoProjectRequest {
+  id            String   @id @default(cuid())
+  studentEmail  String
+  studentName   String?
+  subject       String                    // AI-ML, CS, MBA, etc.
+  project       String?                   // current internship project
+  requirements  String                    // what the student needs (their description)
+  status        String   @default("pending")  // pending | approved | rejected
+  mentorReply   String?                  // the approved demo project description
+  reviewedBy    String?                  // admin username
+  emailedAt     DateTime?                // when the reply was emailed
+  requestedAt   DateTime @default(now())
+  reviewedAt   DateTime?
+
+  @@index([studentEmail])
+  @@index([status])
+}
+
+// ── Login accounts ──
+// Admin account (never expires, always unlocked) + guest accounts (guest1, guest2, …)
+// whose access expires 2 days after the admin "unlocks" (payment received) them.
+model Account {
+  id            String   @id @default(cuid())
+  username      String   @unique
+  passwordHash  String                 // scrypt hash, salt-prefixed
+  role          String   @default("guest") // "admin" | "guest"
+  status        String   @default("locked") // "locked" | "unlocked"
+  passwordSetAt DateTime?              // when the 2-day window started
+  expiresAt     DateTime?              // passwordSetAt + 2 days
+  fullName      String?
+  mobile         String?                // phone number (auto-filled from Student or lookup-and-login)
+  note          String?                // e.g. "Payment received ₹X"
+  // Google Identity Services linkage (additive — nullable so existing
+  // email/password accounts are untouched). `googleId` is Google's stable
+  // "sub" claim from the VERIFIED ID token (never from a browser-decoded JWT).
+  googleId      String?  @unique
+  avatarUrl     String?                  // Google profile picture URL
+  // ── One-time signup selections (Student Signup Module) ──
+  // College + Internship Duration are chosen ONCE at signup and stored on the
+  // student profile. Project Registration reads these values — it never asks
+  // the student to pick them again (read-only there).
+  collegeId               String?  // College.id from College Master (chosen at signup)
+  internshipDurationId    String?  // DurationMaster.id (approved for the college)
+  internshipDurationDays  Int?     // 30 | 45 | 60 | 90 | 180 (snapshot)
+  internshipDurationWeeks Int?     // 4 | 6 | 8 | 12 | 24 (snapshot — drives weekly tasks)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  unlockLogs    UnlockLog[]
+}
+
+// Audit trail of every admin action on a user account.
+// Actions: "unlock" | "lock" | "reset-password" | "set-expiry" | "renew"
+model UnlockLog {
+  id        String   @id @default(cuid())
+  accountId String
+  account   Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  adminUser String                  // who performed the action
+  action    String   @default("unlock")  // unlock | lock | reset-password | set-expiry | renew
+  reason    String?                 // e.g. "Student reported login issue"
+  expiresAt DateTime?              // the new expiry set (null for lock/reset-password)
+  createdAt DateTime @default(now())
+
+  @@index([accountId])
+  @@index([createdAt])
+}
+
+// ── Auto-issued certificates (verifiable, with a unique certificate number) ──
+model Certificate {
+  id              String   @id @default(cuid())
+  certificateNumber String @unique  // e.g. AP-2026-A1B2C3
+  studentId       String
+  student         Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  type            String   @default("Internship Completion")
+  eligibility     String   // "attendance>75%, project completed, mentor approved"
+  issuedAt        DateTime @default(now())
+  createdAt       DateTime @default(now())
+
+  @@index([studentId])
+}
+
+// ── Colleges (student-selectable + student-added) ──
+model College {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  state     String?
+  source    String   @default("seed")  // "seed" | "student-added"
+  createdAt DateTime @default(now())
+
+  // ── Centralized internship duration configuration (CollegeInternshipDuration
+  //    rows). eligibleDurationIds below is the LEGACY JSON field — honored only
+  //    when the college has no explicit rows yet; new configuration always
+  //    writes rows via /api/admin/colleges/[id] (enabledDurationIds). ──
+
+  // ── ENHANCEMENT E: College Master program configuration (all additive,
+  //    nullable/defaults so existing college rows keep working) ──
+  eligibleDurationIds      String?  // JSON array of DurationMaster ids — null = ALL active durations eligible
+  eligibleSubjects         String?  // JSON array of subject keys — null = all subjects
+  eligibleProjects         String?  // JSON array of project names — null = all projects
+  reportRequired           Boolean  @default(false)  // Project Report required: YES / NO
+  reportFormat             String   @default("standard") // standard | ieee | custom
+  reportTemplate           String?  // custom template text (heading order / mandatory sections)
+  assessmentRequired       Boolean  @default(true)   // weekly quizzes + final assessment mandatory
+  facultyApprovalRequired  Boolean  @default(false)  // report needs faculty approval before certificate
+  certificateRequired      Boolean  @default(true)   // certificate issuance rules apply
+  minAttendance            Int      @default(75)     // minimum attendance %
+
+  @@index([name])
+}
+
+// ── ENHANCEMENT A: Internship Duration Master ──
+// Configurable duration categories. Admin can activate/deactivate each one and
+// map them to eligible colleges (via College.eligibleDurationIds), subjects and
+// projects. Registrations reference a duration by its `days` value.
+model DurationMaster {
+  id           String   @id @default(cuid())
+  code         String   @default("")  // 30D | 45D | 60D | 90D | 180D
+  days         Int      @unique  // 30 | 45 | 60 | 90 | 180
+  label        String   // Short-Term | Intermediate | Medium-Term | Long-Term | Extended
+  totalWeeks   Int      @default(0)  // 0 = auto (round(days/7)); canonical: 30→4 · 45→6 · 60→8 · 90→12 · 180→24
+  description  String   @default("")
+  active       Boolean  @default(true)
+  displayOrder Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  collegeDurations CollegeInternshipDuration[]
+}
+
+// ── Internship Duration × College configuration (centralized, DB-driven) ──
+// ONE source of truth for which durations a college offers. Resolution rule:
+//   • NO row for (college, duration) → duration is ENABLED (all five available
+//     by default — "default-on", so a brand-new college immediately offers
+//     every active duration without any configuration).
+//   • Row with enabled=false → explicitly DISABLED by the admin.
+//   • Row with enabled=true  → explicitly enabled (same as default-on).
+// The registration form + weekly task generator ONLY ever read this via
+// resolveCollegeDurations() in src/lib/duration-config.ts — never per-module
+// logic (centralized configuration mandate).
+model CollegeInternshipDuration {
+  id         String   @id @default(cuid())
+  collegeId  String
+  durationId String
+  enabled    Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  duration DurationMaster @relation(fields: [durationId], references: [id], onDelete: Cascade)
+
+  @@unique([collegeId, durationId])
+  @@index([collegeId])
+  @@index([durationId])
+}
+
+// ── Internship Weekly Tasks — auto-generated after successful registration ──
+// One row per (registration, week). Week count comes from the selected
+// DurationMaster.totalWeeks (30→4 · 45→6 · 60→8 · 90→12 · 180→24). Dates are
+// calculated from Registration.internshipStartDate; the final week covers the
+// remaining internship days. Generation is idempotent (@@unique) and
+// duration changes regenerate FUTURE weeks only — completed submissions and
+// evaluations are never deleted (business rule 6).
+model InternshipWeeklyTask {
+  id                    String   @id @default(cuid())
+  registrationId        String
+  studentEmail          String
+  weekNumber            Int      // 1..totalWeeks
+  weekStartDate         DateTime
+  weekEndDate           DateTime
+  weeklyObjective       String
+  assignedTasks         String   @default("")
+  learningOutcomes      String   @default("")
+  submissionInstructions String  @default("")
+  isFinalWeek           Boolean  @default(false)
+  stageNumber           Int      @default(0) // mapped source stage (1-6) of the project curriculum
+  taskStatus            String   @default("pending") // pending | in_progress | submitted | completed | rejected
+  source                String   @default("generated") // generated | admin
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  submissions InternshipSubmission[]
+  evaluations InternshipEvaluation[]
+
+  @@unique([registrationId, weekNumber])
+  @@index([registrationId])
+  @@index([studentEmail])
+  @@index([taskStatus])
+}
+
+// ── Internship Submissions — the student's weekly deliverable ──
+// One submission per (registration, week). Creating one flips the weekly
+// task's status to "submitted"; the mentor's evaluation completes the week.
+model InternshipSubmission {
+  id             String   @id @default(cuid())
+  taskId         String
+  registrationId String
+  weekNumber     Int
+  content        String
+  githubUrl      String?
+  status         String   @default("submitted") // submitted | accepted | rejected
+  submittedAt    DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  task InternshipWeeklyTask @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  @@unique([registrationId, weekNumber])
+  @@index([taskId])
+  @@index([registrationId])
+}
+
+// ── Internship Evaluations — mentor feedback + marks per week ──
+// One evaluation per (registration, week). Marks drive the internship
+// completion percentage and the "awaiting final evaluation" queue.
+model InternshipEvaluation {
+  id             String   @id @default(cuid())
+  taskId         String
+  registrationId String
+  weekNumber     Int
+  isFinalWeek    Boolean  @default(false)
+  marks          Int?     // 0-100
+  mentorFeedback String?
+  decision       String   @default("pending") // pending | accepted | rejected
+  evaluatedBy    String?
+  evaluatedAt    DateTime?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  task InternshipWeeklyTask @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  @@unique([registrationId, weekNumber])
+  @@index([taskId])
+  @@index([registrationId])
+}
+
+// ── Subscription Plans (admin-managed, dynamic) ──
+model SubscriptionPlan {
+  id                String   @id @default(cuid())
+  name              String   @unique
+  fees              Int                     // in rupees
+  softwareDownloads Int      @default(1)    // -1 = unlimited/multiple (legacy)
+  noOfRegistration  Int      @default(0)    // ← NEW: explicit number of registrations allowed by this plan. 0 = auto-calculate via int(fee/650)
+  description       String?
+  validityDays      Int      @default(90)   // 30, 90, 180, 365
+  enabled           Boolean  @default(true)
+  couponOnly        Boolean  @default(false) // true = only available via fixed_plan coupon (DEUNI/NMSC), NOT via open selection
+  displayOrder      Int      @default(0)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+}
+
+// ── Coupons (DEUNI, NMSC, or admin-defined) ──
+model Coupon {
+  id              String    @id @default(cuid())
+  code            String    @unique
+  type            String    @default("open") // "open" = student picks plan | "fixed_plan" = coupon locks the plan
+  fixedPlanId     String?                   // FK to SubscriptionPlan (for fixed_plan type)
+  priceOverride   Int?                      // if set, overrides the plan's fees
+  companyRequired Boolean   @default(false)
+  allowedCollegeNames String?  // JSON array of college names this coupon is valid for // NMSC requires company selection
+  enabled         Boolean   @default(true)
+  maxUses         Int?                      // null = unlimited
+  usesCount       Int       @default(0)
+  expiresAt       DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+}
+
+// ── Companies (for NMSC-type coupons) ──
+model Company {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+}
+
+// ── Certification Companies (issue certificates) ──
+model CertificationCompany {
+  id           String   @id @default(cuid())
+  name         String   @unique
+  enabled      Boolean  @default(true)
+  displayOrder Int      @default(0)
+  createdAt    DateTime @default(now())
+}
+
+// ── Project Library: ready-made projects for students to browse + download ──
+model ProjectLibraryItem {
+  id            String   @id @default(cuid())
+  slug          String   @unique
+  title         String
+  description   String
+  techStack     String
+  difficulty    String   @default("Intermediate")
+  category      String   @default("AI")
+  features      String   @default("[]")
+  starterFiles  String   @default("[]")
+  status        String   @default("published")
+  accessLevel   String   @default("public")
+  featured      Boolean  @default(false)
+  createdBy     String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  downloads     ProjectDownload[]
+  submissions   ProjectSubmission[]
+  @@index([status])
+  @@index([category])
+}
+
+model ProjectDownload {
+  id            String   @id @default(cuid())
+  studentEmail  String   @unique
+  projectId     String
+  project       ProjectLibraryItem @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  downloadedAt  DateTime @default(now())
+  @@index([projectId])
+}
+
+model ProjectSubmission {
+  id            String   @id @default(cuid())
+  projectId     String
+  project       ProjectLibraryItem @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  studentEmail  String
+  studentName   String?
+  sourceCodeUrl String?
+  reportText    String?
+  demoVideoUrl  String?
+  notes         String?
+  status        String   @default("submitted")
+  mentorFeedback String?
+  reviewedBy    String?
+  submittedAt   DateTime @default(now())
+  reviewedAt    DateTime?
+  @@unique([projectId, studentEmail])
+  @@index([projectId])
+  @@index([studentEmail])
+  @@index([status])
+}
+
+// ── Multi-registration: each student can register for multiple projects ──
+// First registration requires admin approval. Subsequent registrations are
+// auto-approved (based on plan limits). Subject + project must be unique per student.
+model Registration {
+  id              String   @id @default(cuid())
+  studentEmail    String
+  subject         String   // subject key (ai-ml, cs, etc.)
+  subjectLabel    String   // human-readable subject
+  category        String   // category key (gen-ai, cv, etc.)
+  categoryLabel   String   // human-readable category
+  project         String   // project name
+  projectId       Int?
+  planId          String?
+  couponCode      String?
+  couponNo        String?
+  certificationCompany String?
+  // ── ENHANCEMENT A: duration chosen for THIS registration (each registration
+  //    keeps its OWN duration configuration — never shared across projects) ──
+  durationId      String?  // DurationMaster.id — the exact master row selected
+  durationDays    Int?     // 30 | 45 | 60 | 90 | 180 (from DurationMaster)
+  durationLabel   String?  // e.g. "Short-Term"
+  totalWeeks      Int?     // weekly tasks generated = totalWeeks (30→4 · 45→6 · 60→8 · 90→12 · 180→24)
+  collegeId       String?  // College.id snapshot at registration time
+  internshipStartDate DateTime? // week dates are calculated FROM this date
+  internshipEndDate   DateTime? // start + durationDays − 1 (computed server-side)
+  status          String   @default("pending")  // pending | approved | auto_approved | rejected
+  registrationNo  Int      @default(1)  // 1st, 2nd, 3rd registration
+  currentStage    Int      @default(0)  // 0=not started, 1-6=in progress, 7=completed
+  internshipStatus String  @default("not_started")
+  startedAt       DateTime?
+  completedAt     DateTime?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@unique([studentEmail, project])
+  @@index([studentEmail])
+  @@index([status])
+}
+
+// ── project_weekly_tasks: master curriculum per PROJECT (admin-configurable).
+// One row per project per week. Seeded automatically from the default domain
+// curricula the first time a project is registered; the administrator can
+// override any week via /api/admin/curriculum (source becomes "admin").
+model ProjectWeeklyTask {
+  id              String   @id @default(cuid())
+  projectKey      String   // project name as stored on the Registration
+  projectId       Int?
+  domain          String   @default("")  // category label (e.g. "Generative AI & LLM")
+  categoryKey     String   @default("")  // category key (gen-ai, other, ...)
+  weekNumber      Int      // 1-6
+  stageNumber     Int      // 1-6 (== weekNumber for the 6-week plan)
+  taskTitle       String
+  taskDescription String
+  deliverable     String
+  moduleTitle     String   // training-module title generated for this week
+  source          String   @default("default") // "default" | "admin"
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@unique([projectKey, weekNumber])
+  @@index([projectKey])
+}
+
+// ── project_stage_progress: per-REGISTRATION stage progress.
+// registration_id is the ownership reference — two students working on the
+// same project (or one student with two projects) always have independent
+// stage progress.
+model ProjectStageProgress {
+  id                 String    @id @default(cuid())
+  registrationId     String
+  stageNumber        Int       // 1-6
+  status             String    @default("not_started") // not_started | in_progress | completed
+  lessonsDone        Int       @default(0)
+  totalLessons       Int       @default(0)
+  quizPassed         Boolean   @default(false)
+  submissionApproved Boolean   @default(false)
+  completedAt        DateTime?
+  updatedAt          DateTime  @updatedAt
+
+  @@unique([registrationId, stageNumber])
+  @@index([registrationId])
+}
+
+// ── In-app notification center (alerts that ease the student's workflow) ──
+// One row per event. The student's bell menu shows these; the unread count
+// drives the badge. Events: registration submitted/approved/rejected,
+// deliverable submitted/approved/rejected, training module ready,
+// quiz passed/failed, stage completed, internship completed.
+// registrationId optionally links the alert to the project it is about —
+// clicking the alert switches the tracker to that project.
+model Notification {
+  id             String   @id @default(cuid())
+  studentEmail   String
+  registrationId String?
+  type           String   // registration_pending | registration_approved | registration_rejected | deliverable_submitted | deliverable_approved | deliverable_rejected | training_ready | quiz_passed | quiz_failed | stage_completed | internship_completed | system
+  title          String
+  body           String?
+  link           String?  // dashboard tab hint, e.g. "track" | "learning" | null
+  read           Boolean  @default(false)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([studentEmail, read])
+  @@index([studentEmail, createdAt])
+}
+
+// ── Custom pages (admin-authored HTML pages rendered on the site) ──
+model CustomPage {
+  id        String   @id @default(cuid())
+  slug      String   @unique
+  title     String
+  html      String   @default("")
+  published Boolean  @default(true)
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// ENHANCEMENT B — Dynamic Training Curriculum (duration-aware)
+// RegistrationWeekPlan: the DYNAMIC weekly training plan computed from the
+// registration's internship duration. One row per week per REGISTRATION —
+// the plan for Registration #1 (45 days, RAG) and Registration #2 (90 days,
+// Embedded) are completely independent records (data isolation #G).
+// The number of weeks = round(durationDays / 7); each week maps to a source
+// stage of the project's base curriculum, stretched/compressed to fit the
+// duration. Admin can regenerate or override any week (source: "admin").
+// ─────────────────────────────────────────────────────────────────────────────
+model RegistrationWeekPlan {
+  id              String   @id @default(cuid())
+  registrationId  String
+  weekNumber      Int      // 1..N (N = totalWeeks)
+  totalWeeks      Int
+  stageNumber     Int      // source stage (1-6) this week belongs to
+  stageName       String   @default("")
+  taskTitle       String
+  taskDescription String
+  deliverable     String
+  moduleTitle     String
+  assignment      String   @default("")   // weekly assignment text
+  milestone       String   @default("")   // milestone note (stage completion weeks)
+  isFinalWeek     Boolean  @default(false)
+  deadlineDay     Int      @default(7)    // day offset the week is due (≤ durationDays)
+  quizCount       Int      @default(5)    // MCQs served for the weekly quiz
+  source          String   @default("generated") // generated | admin
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@unique([registrationId, weekNumber])
+  @@index([registrationId])
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// ENHANCEMENT D — AI Questions & Answers bank
+// QuestionBankItem: AI-generated (z-ai-web-dev-sdk) + static fallback questions
+// per week / final assessment. rows WITH registrationId are private to that
+// registration (quiz isolation); rows with only projectKey act as the shared
+// project-level cache so the LLM generates once per (project, week).
+// ─────────────────────────────────────────────────────────────────────────────
+model QuestionBankItem {
+  id             String   @id @default(cuid())
+  registrationId String?  // set = per-registration copy (student-owned)
+  projectKey     String?  // shared project cache (LLM generates once)
+  projectId      Int?
+  subject        String?
+  weekNumber     Int?     // 1..N weekly quiz — null = FINAL assessment
+  kind           String   @default("mcq") // mcq | interview | practical
+  question       String
+  options        String   @default("[]")  // JSON array of options (mcq)
+  correctIndex   Int?                     // mcq answer index
+  answer         String?                  // model answer (interview/practical)
+  explanation    String   @default("")
+  difficulty     String   @default("medium")
+  source         String   @default("ai")  // ai | static
+  createdAt      DateTime @default(now())
+
+  @@index([registrationId, weekNumber, kind])
+  @@index([projectKey, weekNumber, kind])
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// ENHANCEMENT F — Project Report Management
+// ProjectReport: ONE per registration (@unique registrationId). Enabled only
+// when the student's college config has reportRequired = YES. Tracks the
+// generated structured content, the student upload, mentor/faculty review and
+// resubmission count. When reportRequired = NO no row is forced into existence
+// and the student is never asked to generate/upload.
+// ─────────────────────────────────────────────────────────────────────────────
+model ProjectReport {
+  id             String   @id @default(cuid())
+  registrationId String   @unique
+  studentEmail   String
+  studentName    String?
+  project        String?
+  subject        String?
+  college        String?
+  required       Boolean  @default(true)
+  format         String   @default("standard") // standard | ieee | custom
+  content        String   @default("")  // JSON: { title, sections: [{heading, body}] }
+  status         String   @default("not_started") // not_started | generated | submitted | under_review | approved | rejected
+  uploadedName   String?
+  uploadedData   String?  // base64 of the uploaded file (size-capped)
+  mentorFeedback String?
+  reviewedBy     String?
+  submittedAt    DateTime?
+  reviewedAt     DateTime?
+  resubmissions  Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([studentEmail])
+  @@index([status])
+}
+
+// Review history for the report workflow (audit trail — F.6/F.7)
+model ProjectReportReview {
+  id        String   @id @default(cuid())
+  reportId  String
+  action    String   // generated | submitted | approved | rejected | resubmitted
+  by        String?
+  comment   String?
+  createdAt DateTime @default(now())
+
+  @@index([reportId])
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// PDF STUDIO — Project Preview & PDF Generation
+// Centralised, database-driven template + mapping + generation system.
+//
+// PdfTemplate : the central template registry. Each template is a branded A4
+//               document layout whose PDF is built once server-side (pdf-lib)
+//               and whose fillable fields carry exact page/coordinate/font
+//               metadata. Generation ALWAYS renders on top of the original
+//               template layout — headers, footers, tables and branding are
+//               never regenerated, so the document structure is preserved.
+// PdfProject  : one PDF project per registration or custom entry. Stores the
+//               project content (title, description, objectives, scope, tech
+//               stack, deliverables, timeline, milestones) + the student
+//               information snapshot + the company branding to apply.
+// PdfDocument : project-wise generation history. One row per generated PDF,
+//               with a snapshot of the field mapping used at generation time.
+// ─────────────────────────────────────────────────────────────────────────────
+model PdfTemplate {
+  id          String   @id @default(cuid())
+  key         String   @unique    // engine layout key, e.g. "ap-standard-report"
+  name        String
+  company     String   // agile | surtel — drives the branding block
+  description String   @default("")
+  layout      String   @default("") // layout builder key (pdf-templates.ts)
+  fields      String   @default("[]") // JSON: field definitions (key/label/page/x/y/...)
+  pageCount   Int      @default(0)
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model PdfProject {
+  id                   String   @id @default(cuid())
+  studentEmail         String
+  title                String
+  description          String   @default("")
+  objectives           String   @default("") // newline-separated list
+  scope                String   @default("")
+  techStack            String   @default("") // newline-separated list
+  deliverables         String   @default("") // newline-separated list
+  timeline             String   @default("") // JSON rows: [{ period, work, milestone? }]
+  milestones           String   @default("") // newline-separated list
+  company              String   @default("agile") // agile | surtel
+  // Student information snapshot (auto-filled from the registration / profile)
+  studentName          String   @default("")
+  rollNo               String   @default("")
+  college              String   @default("")
+  degree               String   @default("")
+  branch               String   @default("")
+  semester             String   @default("")
+  mentorName           String   @default("")
+  durationLabel        String   @default("")
+  internshipStartDate  DateTime?
+  internshipEndDate    DateTime?
+  sourceRegistrationId String?  // set when created from a real registration
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  @@index([studentEmail])
+}
+
+model PdfDocument {
+  id            String   @id @default(cuid())
+  projectId     String
+  studentEmail  String
+  templateId    String
+  templateKey   String
+  templateName  String   @default("")
+  fileName      String
+  filePath      String
+  sizeBytes     Int      @default(0)
+  fieldSnapshot String   @default("{}") // JSON: the mapping used at generation time
+  createdAt     DateTime @default(now())
+
+  @@index([projectId, createdAt])
+  @@index([studentEmail])
+}
