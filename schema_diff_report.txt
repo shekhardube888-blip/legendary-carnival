@@ -1,0 +1,127 @@
+SQLITE -> POSTGRESQL SCHEMA AUDIT
+========================================================================
+SQLite tables: 38
+PostgreSQL tables in public: 38
+
+------------------------------------------------------------------------
+TABLE: Account
+STATUS: All 18 SQLite columns have matching PostgreSQL column names.
+------------------------------------------------------------------------
+TABLE: AssessmentAttempt
+STATUS: All 8 SQLite columns have matching PostgreSQL column names.
+------------------------------------------------------------------------
+TABLE: Certificate
+STATUS: All 7 SQLite columns have matching PostgreSQL column names.
+------------------------------------------------------------------------
+TABLE: CertificationCompany
+STATUS: All 5 SQLite columns have matching PostgreSQL column names.
+------------------------------------------------------------------------
+TABLE: ChatMessage
+STATUS: All 6 SQLite columns have matching PostgreSQL column names.
+------------------------------------------------------------------------
+TABLE: College
+STATUS: All 15 SQLite columns have matching PostgreSQL column names.
+------------------------------------------------------------------------
+TABLE: CollegeInternshipDuration
+STATUS: All 6 SQLite columns have matching PostgreSQL column names.
+------------------------------------------------------------------------
+TABLE: Company
+STATUS: All 4 SQLite columns have matching PostgreSQL column names.
+------------------------------------------------------------------------
+TABLE: Coupon
+STATUS: All 13 SQLite columns have matching PostgreSQL column names.
+------------------------------------------------------------------------
+TABLE: CustomPage
+STATUS: All 8 SQLite columns have matching PostgreSQL column names.
+------------------------------------------------------------------------
+TABLE: DailyActivity
+STATUS: All 11 SQLite columns have matching PostgreSQL column names.
+------------------------------------------------------------------------
+TABLE: DemoProjectRequest
+STATUS: All 12 SQLite columns have matching PostgreSQL column names.
+------------------------------------------------------------------------
+TABLE: DurationMaster
+STATUS: All 10 SQLite columns have matching PostgreSQL column names.
+------------------------------------------------------------------------
+TABLE: InternshipEvaluation
+STATUS: All 12 SQLite columns have matching PostgreSQL column names.
+------------------------------------------------------------------------
+TABLE: InternshipSubmission
+STATUS: All 9 SQLite columns have matching PostgreSQL column names.
+------------------------------------------------------------------------
+TABLE: InternshipWeeklyTask
+STATUS: All 16 SQLite columns have matching PostgreSQL column names.
+------------------------------------------------------------------------
+TABLE: LessonProgress
+MISSING COLUMNS IN POSTGRESQL: 1
+  MISSING: registrationId | SQLite type: TEXT | Suggested PostgreSQL type: TEXT
+------------------------------------------------------------------------
+TABLE: Notification
+STATUS: All 10 SQLite columns have matching PostgreSQL column names.
+------------------------------------------------------------------------
+TABLE: PdfDocument
+STATUS: All 11 SQLite columns have matching PostgreSQL column names.
+------------------------------------------------------------------------
+TABLE: PdfProject
+STATUS: All 24 SQLite columns have matching PostgreSQL column names.
+------------------------------------------------------------------------
+TABLE: PdfTemplate
+STATUS: All 11 SQLite columns have matching PostgreSQL column names.
+------------------------------------------------------------------------
+TABLE: ProjectDownload
+STATUS: All 4 SQLite columns have matching PostgreSQL column names.
+------------------------------------------------------------------------
+TABLE: ProjectLibraryItem
+STATUS: All 15 SQLite columns have matching PostgreSQL column names.
+------------------------------------------------------------------------
+TABLE: ProjectReport
+STATUS: All 20 SQLite columns have matching PostgreSQL column names.
+------------------------------------------------------------------------
+TABLE: ProjectReportReview
+STATUS: All 6 SQLite columns have matching PostgreSQL column names.
+------------------------------------------------------------------------
+TABLE: ProjectStageProgress
+STATUS: All 10 SQLite columns have matching PostgreSQL column names.
+------------------------------------------------------------------------
+TABLE: ProjectSubmission
+STATUS: All 13 SQLite columns have matching PostgreSQL column names.
+------------------------------------------------------------------------
+TABLE: ProjectWeeklyTask
+STATUS: All 14 SQLite columns have matching PostgreSQL column names.
+------------------------------------------------------------------------
+TABLE: QuestionBankItem
+STATUS: All 15 SQLite columns have matching PostgreSQL column names.
+------------------------------------------------------------------------
+TABLE: Registration
+STATUS: All 27 SQLite columns have matching PostgreSQL column names.
+------------------------------------------------------------------------
+TABLE: RegistrationWeekPlan
+STATUS: All 18 SQLite columns have matching PostgreSQL column names.
+------------------------------------------------------------------------
+TABLE: Student
+STATUS: All 38 SQLite columns have matching PostgreSQL column names.
+------------------------------------------------------------------------
+TABLE: Submission
+STATUS: All 13 SQLite columns have matching PostgreSQL column names.
+------------------------------------------------------------------------
+TABLE: Subscriber
+STATUS: All 3 SQLite columns have matching PostgreSQL column names.
+------------------------------------------------------------------------
+TABLE: SubscriptionPlan
+STATUS: All 12 SQLite columns have matching PostgreSQL column names.
+------------------------------------------------------------------------
+TABLE: TrainingModule
+STATUS: All 15 SQLite columns have matching PostgreSQL column names.
+------------------------------------------------------------------------
+TABLE: UnlockLog
+STATUS: All 7 SQLite columns have matching PostgreSQL column names.
+------------------------------------------------------------------------
+TABLE: Visitor
+STATUS: All 5 SQLite columns have matching PostgreSQL column names.
+
+========================================================================
+SUMMARY
+SQLite tables scanned: 38
+Missing PostgreSQL tables: 0
+Missing PostgreSQL columns: 1
+Possible type differences: 0
